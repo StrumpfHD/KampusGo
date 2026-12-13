@@ -16,24 +16,24 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sgu.kampusgo.ui.NoteViewModel
 
 @Composable
-fun NotesScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val dao = remember(context) { NoteDatabase.get(context).noteDao() }
-    val notes by dao.observeAll().collectAsState(initial = emptyList())
+fun NotesScreen(
+    modifier: Modifier = Modifier,
+    viewModel: NoteViewModel = viewModel(),
+) {
+    val notes by viewModel.notes.collectAsState()
+    // The title and the body are the form, not the saved rows.
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
 
-    Column(modifier = modifier.fillMaxSize().padding(15.dp)) {
+    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
         OutlinedTextField(
             value = title,
             onValueChange = { title = it },
@@ -48,19 +48,15 @@ fun NotesScreen(modifier: Modifier = Modifier) {
         )
         Button(
             onClick = {
-                // The Note already holds the strings, so clearing the fields can happen outside launch.
-                val note = Note(title = title.trim(), body = body.trim())
-                scope.launch { dao.insert(note) }
+                viewModel.add(title, body)
                 title = ""
                 body = ""
             },
             enabled = title.isNotBlank(),
-        ) {
-            Text("Save")
-        }
+        ) { Text("Save") }
 
         if (notes.isEmpty()) {
-            Text("No Notes Yet", modifier = Modifier.padding(top = 12.dp))
+            Text("No notes yet", modifier = Modifier.padding(top = 12.dp))
         } else {
             LazyColumn(Modifier.weight(1f)) {
                 items(notes, key = { it.id }) { note ->
@@ -68,11 +64,11 @@ fun NotesScreen(modifier: Modifier = Modifier) {
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f)) {
                             Text(note.title)
                             Text(note.body)
                         }
-                        TextButton(onClick = { scope.launch { dao.delete(note) } }) {
+                        TextButton(onClick = { viewModel.delete(note) }) {
                             Text("Delete")
                         }
                     }

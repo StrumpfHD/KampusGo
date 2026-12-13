@@ -1,5 +1,5 @@
 // guided by Android Basics codelab: Get data from the internet.
-package com.sgu.kampusgo
+package com.sgu.kampusgo.data.remote
 
 import android.util.Log
 import java.io.IOException
@@ -8,6 +8,8 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import com.sgu.kampusgo.Event
+import com.sgu.kampusgo.data.EventsUiState
 
 // The JSON file is one object with an "events" array. Gson maps each entry onto Event.
 data class EventResponse(
@@ -18,12 +20,6 @@ interface EventApi {
     // Returns Response so a 404 still has a code to log.
     @GET("events.json")
     suspend fun events(): Response<EventResponse>
-}
-
-sealed interface EventsUiState {
-    data object Loading : EventsUiState
-    data class Success(val events: List<Event>) : EventsUiState
-    data class Error(val message: String) : EventsUiState
 }
 
 object EventApiClient {
