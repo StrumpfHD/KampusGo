@@ -109,7 +109,9 @@ fun KampusApp(modifier: Modifier = Modifier) {
                         .verticalScroll(rememberScrollState())
                 ) {
                     ProfileForm(modifier = Modifier.padding(24.dp))
+                    CampusCheckIn(modifier = Modifier.padding(horizontal = 24.dp))
                     // Keeps the Lab 04 XML screen reachable, like the XML form button in Lab 05.
+
                     Button(onClick = {
                         context.startActivity(Intent(context, ProfileXmlActivity::class.java))
                     }) {
