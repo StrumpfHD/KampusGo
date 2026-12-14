@@ -1,25 +1,39 @@
 package com.sgu.kampusgo
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.sgu.kampusgo.ui.theme.KampusGoTheme
 
 class MainActivity : ComponentActivity() {
+    // A counter changes on every tap, so a second tap while Notes is showing still updates the screen.
+    private var openNotes by mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // The activity only hosts the navigation graph.
+        if (intent.getStringExtra("open") == "notes") openNotes += 1
         setContent {
             KampusGoTheme {
-                KampusApp()
+                KampusApp(openNotes = openNotes)
             }
         }
+    }
+
+    // singleTop sends a second tap on the notification here instead of stacking another copy.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getStringExtra("open") == "notes") openNotes += 1
     }
 }
 

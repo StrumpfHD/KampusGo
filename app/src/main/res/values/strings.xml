@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">KampusGo</string>
     <string name="location_rationale">This app needs your location once, to record that you are on campus.</string>
+    <string name="notification_rationale">KampusGo needs permission to show a note on the shade. The note is still saved.</string>
 
     <string-array name="majors">
         <item>Informatics</item>

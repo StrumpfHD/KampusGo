@@ -33,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.compose.runtime.LaunchedEffect
 
 // Opens a tab without stacking copies of it.
 private fun NavHostController.openTab(route: String) {
@@ -44,8 +45,11 @@ private fun NavHostController.openTab(route: String) {
 }
 
 @Composable
-fun KampusApp(modifier: Modifier = Modifier) {
+fun KampusApp(openNotes: Int = 0, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    LaunchedEffect(openNotes) {
+        if (openNotes > 0) navController.openTab("notes")
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
     val showBar = route == "events" || route == "notes" || route == "profile"
